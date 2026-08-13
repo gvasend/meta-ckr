@@ -1,0 +1,69 @@
+ckr_version: "0.1"
+metadata:
+  title: Generic decision with rationale, assumptions, and consequences
+items:
+  - id: ASSUMPTION-0001
+    type: assumption
+    statement: "The selected option can be completed within the available time."
+    status: active
+    confidence:
+      interpretation: 0.7
+
+  - id: RATIONALE-0001
+    type: rationale
+    statement: "Option A best satisfies the current objective while preserving reversibility."
+    status: active
+
+  - id: DECISION-0001
+    type: decision
+    title: Select an implementation option
+    selected_alternative: option-a
+    alternatives:
+      - id: option-a
+        description: Use the simpler reversible option.
+        status: selected
+      - id: option-b
+        description: Use the more comprehensive option immediately.
+        status: rejected
+    rejected_alternatives:
+      - option-b
+    rationale:
+      - RATIONALE-0001
+    assumptions:
+      - ASSUMPTION-0001
+    consequences:
+      - "Future changes may revisit the decision if the assumption fails."
+    produces:
+      - RULE-0003
+    status: active
+    temporal:
+      effective_from: "2026-02-01"
+    relationships:
+      - type: justified_by
+        target: RATIONALE-0001
+      - type: depends_on
+        target: ASSUMPTION-0001
+      - type: produces
+        target: RULE-0003
+    reassessment:
+      change_condition: "If ASSUMPTION-0001 is rejected or superseded"
+      reassess:
+        - DECISION-0001
+
+  - id: RULE-0003
+    type: rule
+    title: Use selected option under current assumption
+    semantics: defeasible
+    premises:
+      - predicate: assumption_holds
+        arguments:
+          - ASSUMPTION-0001
+    conclusion:
+      predicate: use_option
+      arguments:
+        - option-a
+    status: active
+    provenance:
+      - source_type: reasoning
+        derived_from:
+          - DECISION-0001

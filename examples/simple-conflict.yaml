@@ -1,0 +1,48 @@
+ckr_version: "0.1"
+metadata:
+  title: Conflict preserving incompatible claims
+items:
+  - id: CLAIM-0010
+    type: claim
+    statement:
+      predicate: available
+      arguments:
+        - ResourceA
+    status: validated
+    provenance:
+      - source_id: DOC-0010
+        source_type: report
+        source_location: sources/report-a.md
+        reference: line 10
+
+  - id: CLAIM-0011
+    type: claim
+    statement:
+      predicate: available
+      arguments:
+        - ResourceA
+      negated: true
+    status: validated
+    provenance:
+      - source_id: DOC-0011
+        source_type: report
+        source_location: sources/report-b.md
+        reference: line 8
+
+  - id: CONFLICT-0001
+    type: conflict
+    title: Availability contradiction for ResourceA
+    items:
+      - CLAIM-0010
+      - CLAIM-0011
+    status: unresolved
+    reason:
+      type: contradictory_propositions
+      description: "The same resource is claimed to be available and not available."
+    resolution:
+      possible_mechanism: "Acquire a more recent authoritative status observation."
+    relationships:
+      - type: contradicts
+        target: CLAIM-0010
+      - type: contradicts
+        target: CLAIM-0011

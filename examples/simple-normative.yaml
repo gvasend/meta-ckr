@@ -1,0 +1,42 @@
+ckr_version: "0.1"
+metadata:
+  title: Generic constraint and requirement examples
+items:
+  - id: CONSTRAINT-0001
+    type: constraint
+    title: Do not process records without approval
+    statement:
+      predicate: allowed_to_process
+      arguments:
+        - Record
+      negated: true
+      text: "A record must not be processed unless approval exists."
+    classification:
+      modality_hint: must_not
+    status: active
+    scope:
+      lifecycle_phase: operations
+    provenance:
+      - source_id: POLICY-0100
+        source_type: policy
+        source_location: sources/generic-policy.md
+        reference: section 4
+
+  - id: REQ-0001
+    type: requirement
+    title: Approval must be recorded
+    modality: must
+    statement:
+      predicate: approval_recorded
+      arguments:
+        - Record
+      text: "Approval must be recorded before processing a record."
+    status: active
+    relationships:
+      - type: supports
+        target: CONSTRAINT-0001
+    provenance:
+      - source_id: POLICY-0100
+        source_type: policy
+        source_location: sources/generic-policy.md
+        reference: section 4.1

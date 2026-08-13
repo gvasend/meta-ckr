@@ -1,0 +1,58 @@
+ckr_version: "0.1"
+metadata:
+  title: Information gap blocking a conclusion
+items:
+  - id: CLAIM-0020
+    type: claim
+    statement:
+      predicate: employee
+      arguments:
+        - Bob
+    status: validated
+
+  - id: RULE-0020
+    type: rule
+    title: Clearance is required for authorization
+    semantics: strict
+    premises:
+      - predicate: employee
+        arguments:
+          - X
+      - predicate: has_clearance
+        arguments:
+          - X
+          - Secret
+    conclusion:
+      predicate: authorized
+      arguments:
+        - X
+    status: active
+
+  - id: CONCLUSION-0017
+    type: conclusion
+    title: Bob authorization cannot be determined
+    statement: "Authorization for Bob cannot be determined because clearance is unknown."
+    derived_from:
+      - RULE-0020
+      - CLAIM-0020
+      - GAP-0001
+    status: candidate
+
+  - id: GAP-0001
+    type: information_gap
+    title: Bob clearance is unknown
+    unknown:
+      predicate: has_clearance
+      arguments:
+        - Bob
+        - Secret
+    needed_for:
+      - CONCLUSION-0017
+    affected_goal_or_conclusion:
+      - CONCLUSION-0017
+    priority: high
+    possible_acquisition_source: "Authoritative clearance roster"
+    status: active
+    relationships:
+      - type: affects
+        target: CONCLUSION-0017

@@ -1,0 +1,64 @@
+ckr_version: "0.1"
+metadata:
+  title: Two source claims about one proposition
+items:
+  - id: CLAIM-0001
+    type: claim
+    title: Source A says Alice is an employee
+    statement:
+      predicate: employee
+      arguments:
+        - Alice
+    status: extracted
+    confidence:
+      extraction: 0.92
+      interpretation: 0.88
+    provenance:
+      - source_id: DOC-0001
+        source_type: document
+        source_location: sources/personnel-note-a.md
+        reference: paragraph 2
+        passage: "Alice is listed as an employee."
+        author: Source A
+        version: "1"
+        date: "2026-01-10"
+    relationships:
+      - type: evidenced_by
+        target: EVIDENCE-0001
+    tags:
+      - example
+
+  - id: CLAIM-0002
+    type: claim
+    title: Source B also says Alice is an employee
+    statement:
+      predicate: employee
+      arguments:
+        - Alice
+    status: extracted
+    confidence:
+      extraction: 0.87
+      interpretation: 0.84
+    provenance:
+      - source_id: DOC-0002
+        source_type: document
+        source_location: sources/personnel-note-b.md
+        reference: section 1
+        passage: "Alice remains in the employee roster."
+        organization: Example Organization
+        version: "2"
+        date: "2026-01-12"
+    relationships:
+      - type: supports
+        target: CLAIM-0001
+
+  - id: EVIDENCE-0001
+    type: evidence
+    title: Roster excerpt
+    statement: "Roster excerpt identifying Alice as an employee."
+    status: active
+    provenance:
+      - source_id: DOC-0001
+        source_type: document
+        source_location: sources/personnel-note-a.md
+        reference: paragraph 2

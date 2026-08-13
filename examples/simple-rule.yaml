@@ -1,0 +1,112 @@
+ckr_version: "0.1"
+metadata:
+  title: Strict and defeasible rules with an exception
+items:
+  - id: FACT-0001
+    type: fact
+    statement:
+      predicate: employee
+      arguments:
+        - Alice
+    status: active
+    provenance:
+      - source_type: reasoning
+        derived_from:
+          - CLAIM-0001
+          - CLAIM-0002
+
+  - id: FACT-0002
+    type: fact
+    statement:
+      predicate: cleared
+      arguments:
+        - Alice
+    status: active
+    provenance:
+      - source_id: DOC-0003
+        source_type: document
+        source_location: sources/clearance-list.md
+        reference: row 4
+
+  - id: RULE-0001
+    type: rule
+    title: Cleared employees are authorized
+    semantics: strict
+    premises:
+      - predicate: employee
+        arguments:
+          - X
+      - predicate: cleared
+        arguments:
+          - X
+    conclusion:
+      predicate: authorized
+      arguments:
+        - X
+    status: active
+    scope:
+      organization: Example Organization
+      lifecycle_phase: operations
+    provenance:
+      - source_id: POLICY-0001
+        source_type: policy
+        source_location: sources/access-policy.md
+        reference: section 2
+
+  - id: RULE-0002
+    type: rule
+    title: Employees normally have network access
+    semantics: defeasible
+    premises:
+      - predicate: employee
+        arguments:
+          - X
+    conclusion:
+      predicate: has_network_access
+      arguments:
+        - X
+    status: active
+    provenance:
+      - source_id: POLICY-0001
+        source_type: policy
+        source_location: sources/access-policy.md
+        reference: section 3
+
+  - id: EXCEPTION-0001
+    type: exception
+    title: Suspended employees do not receive normal network access
+    exception_to: RULE-0002
+    conditions:
+      - predicate: suspended
+        arguments:
+          - X
+    conclusion:
+      predicate: has_network_access
+      arguments:
+        - X
+      negated: true
+    status: active
+    relationships:
+      - type: exception_to
+        target: RULE-0002
+      - type: defeats
+        target: RULE-0002
+
+  - id: CONCLUSION-0001
+    type: conclusion
+    title: Alice is authorized
+    statement:
+      predicate: authorized
+      arguments:
+        - Alice
+    derived_from:
+      - RULE-0001
+      - FACT-0001
+      - FACT-0002
+    status: active
+    provenance:
+      - source_type: reasoning
+        derived_from:
+          - RULE-0001
+          - FACT-0001
+          - FACT-0002
