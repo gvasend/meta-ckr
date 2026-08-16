@@ -95,3 +95,148 @@ def test_missing_relationship_target_is_rejected() -> None:
     }
 
     assert any("reference to missing item CLAIM-9999" in error for error in semantic_errors(document))
+
+
+def test_reasoning_result_valid_statuses_are_accepted() -> None:
+    for status in ("SUPPORTED", "REFUTED", "CONFLICTED", "UNDETERMINED"):
+        document = {
+            "ckr_version": "0.2",
+            "items": [
+                {"id": "FACT-0001", "type": "fact", "statement": "A"},
+                {
+                    "id": f"RESULT-{status}",
+                    "type": "reasoning_result",
+                    "question": "Is A supported?",
+                    "result_status": status,
+                    "evaluated_against": {"baseline_id": "TEST"},
+                    "derived_from": ["FACT-0001"],
+                },
+            ],
+        }
+
+        assert semantic_errors(document) == []
+
+
+def test_reasoning_result_invalid_status_is_rejected() -> None:
+    document = {
+        "ckr_version": "0.2",
+        "items": [
+            {"id": "FACT-0001", "type": "fact", "statement": "A"},
+            {
+                "id": "RESULT-0001",
+                "type": "reasoning_result",
+                "question": "Is A supported?",
+                "result_status": "TRUE",
+                "evaluated_against": {"baseline_id": "TEST"},
+                "derived_from": ["FACT-0001"],
+            },
+        ],
+    }
+
+    assert any("invalid reasoning result status" in error for error in semantic_errors(document))
+
+
+def test_reasoning_result_requires_question_or_goal() -> None:
+    document = {
+        "ckr_version": "0.2",
+        "items": [
+            {
+                "id": "RESULT-0001",
+                "type": "reasoning_result",
+                "result_status": "SUPPORTED",
+                "evaluated_against": {"baseline_id": "TEST"},
+                "derived_from": ["FACT-0001"],
+            }
+        ],
+    }
+
+    assert any("requires question or goal" in error for error in semantic_errors(document))
+
+
+def test_relationship_reassessment_metadata_is_accepted() -> None:
+    document = {
+        "ckr_version": "0.2",
+        "items": [
+            {
+                "id": "CONCLUSION-0001",
+                "type": "conclusion",
+                "statement": "A remains valid.",
+                "derived_from": ["FACT-0001"],
+                "relationships": [
+                    {
+                        "type": "depends_on",
+                        "target": "FACT-0001",
+                        "criticality": "critical",
+                        "reassess_if_changed": "Reassess if FACT-0001 changes.",
+                    }
+                ],
+            },
+            {"id": "FACT-0001", "type": "fact", "statement": "A"},
+        ],
+    }
+
+    assert semantic_errors(document) == []
+
+
+def test_relationship_invalid_criticality_is_rejected() -> None:
+    document = {
+        "ckr_version": "0.2",
+        "items": [
+            {
+                "id": "CLAIM-0001",
+                "type": "claim",
+                "statement": "A",
+                "relationships": [
+                    {"type": "supports", "target": "CLAIM-0001", "criticality": "urgent"}
+                ],
+            }
+        ],
+    }
+
+    assert any("criticality" in error and "invalid" in error for error in semantic_errors(document))
+
+
+def test_information_requirements_are_accepted() -> None:
+    document = {
+        "ckr_version": "0.2",
+        "items": [
+            {
+                "id": "GAP-0001",
+                "type": "information_gap",
+                "unknown": "Whether A is true.",
+                "needed_for": ["CONCLUSION-0001"],
+                "information_requirements": [
+                    {
+                        "id": "IR-0001",
+                        "requirement": "Provide evidence for A.",
+                        "likely_sources": ["test_evidence"],
+                    }
+                ],
+            },
+            {
+                "id": "CONCLUSION-0001",
+                "type": "conclusion",
+                "statement": "A is true.",
+                "derived_from": ["GAP-0001"],
+            },
+        ],
+    }
+
+    assert semantic_errors(document) == []
+
+
+def test_malformed_information_requirement_is_rejected() -> None:
+    document = {
+        "ckr_version": "0.2",
+        "items": [
+            {
+                "id": "GAP-0001",
+                "type": "information_gap",
+                "unknown": "Whether A is true.",
+                "needed_for": ["CONCLUSION-0001"],
+                "information_requirements": [{"id": "IR-0001"}],
+            }
+        ],
+    }
+
+    assert any("missing requirement" in error for error in semantic_errors(document))

@@ -26,6 +26,7 @@ ALLOWED_TYPES = {
     "conflict",
     "information_gap",
     "conclusion",
+    "reasoning_result",
 }
 
 ALLOWED_RELATIONSHIPS = {
@@ -45,6 +46,9 @@ ALLOWED_RELATIONSHIPS = {
     "requires",
     "affects",
 }
+
+ALLOWED_RESULT_STATUSES = {"SUPPORTED", "REFUTED", "CONFLICTED", "UNDETERMINED"}
+ALLOWED_CRITICALITY = {"low", "medium", "high", "critical"}
 
 
 def load_document(path: Path) -> Any:
@@ -89,7 +93,19 @@ def _references_from_item(item: dict[str, Any]) -> list[tuple[str, str]]:
         if isinstance(relationship, dict) and "target" in relationship:
             refs.append((item_id, str(relationship["target"])))
 
-    for field in ("derived_from", "needed_for", "rationale", "assumptions", "produces", "items"):
+    for field in (
+        "derived_from",
+        "needed_for",
+        "rationale",
+        "assumptions",
+        "produces",
+        "items",
+        "supporting_items",
+        "opposing_items",
+        "conflicts",
+        "affected_items",
+        "affected_goal_or_conclusion",
+    ):
         for target in item.get(field) or []:
             refs.append((item_id, str(target)))
 
@@ -98,6 +114,22 @@ def _references_from_item(item: dict[str, Any]) -> list[tuple[str, str]]:
             refs.append((item_id, str(item[field])))
 
     return refs
+
+
+def _validate_information_requirements(label: str, value: Any, errors: list[str]) -> None:
+    if value is None:
+        return
+    if not isinstance(value, list):
+        errors.append(f"{label}: information_requirements must be a list")
+        return
+    for index, requirement in enumerate(value):
+        if not isinstance(requirement, dict):
+            errors.append(f"{label}: information_requirements[{index}] must be an object")
+            continue
+        if not requirement.get("id"):
+            errors.append(f"{label}: information_requirements[{index}] missing id")
+        if not requirement.get("requirement"):
+            errors.append(f"{label}: information_requirements[{index}] missing requirement")
 
 
 def semantic_errors(document: Any) -> list[str]:
@@ -149,6 +181,12 @@ def semantic_errors(document: Any) -> list[str]:
                     errors.append(f"{label}: malformed relationship with type {rel_type!r}")
                 if not target or not isinstance(target, str):
                     errors.append(f"{label}: malformed relationship missing string target")
+                criticality = relationship.get("criticality")
+                if criticality is not None and criticality not in ALLOWED_CRITICALITY:
+                    errors.append(f"{label}: relationship criticality {criticality!r} is invalid")
+                reassess_if_changed = relationship.get("reassess_if_changed")
+                if reassess_if_changed is not None and not isinstance(reassess_if_changed, str):
+                    errors.append(f"{label}: relationship reassess_if_changed must be a string")
 
         if item_type == "rule" and "conclusion" not in item:
             errors.append(f"{label}: rule without a conclusion")
@@ -160,6 +198,19 @@ def semantic_errors(document: Any) -> list[str]:
 
         if item_type == "information_gap" and not item.get("unknown"):
             errors.append(f"{label}: information gap without an unknown proposition")
+
+        _validate_information_requirements(label, item.get("information_requirements"), errors)
+
+        if item_type == "reasoning_result":
+            result_status = item.get("result_status")
+            if result_status not in ALLOWED_RESULT_STATUSES:
+                errors.append(f"{label}: invalid reasoning result status {result_status!r}")
+            if not item.get("question") and not item.get("goal"):
+                errors.append(f"{label}: reasoning result requires question or goal")
+            if not item.get("evaluated_against"):
+                errors.append(f"{label}: reasoning result requires evaluated_against")
+            if not item.get("derived_from"):
+                errors.append(f"{label}: reasoning result requires derived_from")
 
     for item in items:
         if not isinstance(item, dict):

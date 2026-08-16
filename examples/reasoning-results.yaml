@@ -1,0 +1,107 @@
+ckr_version: "0.2"
+metadata:
+  title: Reasoning result examples
+items:
+  - id: CLAIM-0001
+    type: claim
+    statement: "System S conforms to rule R."
+
+  - id: FACT-0001
+    type: fact
+    statement: "Evidence E supports System S conforming to rule R."
+
+  - id: EVIDENCE-0001
+    type: evidence
+    statement: "Observed implementation path does not violate rule R."
+
+  - id: CONFLICT-0001
+    type: conflict
+    items: [CLAIM-0001, FACT-0001]
+    reason:
+      text: "Example conflict used to demonstrate conflicted reasoning results."
+    status: unresolved
+
+  - id: GAP-0001
+    type: information_gap
+    unknown: "Whether provider P is ready in environment E."
+    needed_for: [CONCLUSION-0001]
+    information_requirements:
+      - id: IR-0001
+        requirement: "Provide provider readiness evidence for environment E."
+        needed_for: [CONCLUSION-0001]
+        likely_sources: [configuration, release_evidence]
+
+  - id: CONCLUSION-0001
+    type: conclusion
+    statement: "System S is ready only if provider P is ready."
+    derived_from: [GAP-0001]
+
+  - id: RESULT-0001
+    type: reasoning_result
+    title: Supported reasoning result
+    question: "Does System S conform to rule R?"
+    result_status: SUPPORTED
+    evaluated_against:
+      baseline_id: EXAMPLE-KB
+      baseline_version: "0.2"
+    supporting_items: [FACT-0001, EVIDENCE-0001]
+    opposing_items: []
+    missing_premises: []
+    affected_items: [CONCLUSION-0001]
+    derived_from: [FACT-0001, EVIDENCE-0001]
+    provenance:
+      - source_type: reasoning
+        source_location: examples/reasoning-results.yaml
+
+  - id: RESULT-0002
+    type: reasoning_result
+    title: Refuted reasoning result
+    question: "Is there no evidence for System S?"
+    result_status: REFUTED
+    evaluated_against:
+      baseline_id: EXAMPLE-KB
+      baseline_version: "0.2"
+    supporting_items: [EVIDENCE-0001]
+    opposing_items: [CLAIM-0001]
+    missing_premises: []
+    derived_from: [CLAIM-0001, EVIDENCE-0001]
+    provenance:
+      - source_type: reasoning
+        source_location: examples/reasoning-results.yaml
+
+  - id: RESULT-0003
+    type: reasoning_result
+    title: Conflicted reasoning result
+    question: "Can the effective claim be determined?"
+    result_status: CONFLICTED
+    evaluated_against:
+      baseline_id: EXAMPLE-KB
+      baseline_version: "0.2"
+    supporting_items: [FACT-0001]
+    opposing_items: [CLAIM-0001]
+    conflicts: [CONFLICT-0001]
+    missing_premises: []
+    derived_from: [CONFLICT-0001, FACT-0001, CLAIM-0001]
+    provenance:
+      - source_type: reasoning
+        source_location: examples/reasoning-results.yaml
+
+  - id: RESULT-0004
+    type: reasoning_result
+    title: Undetermined reasoning result
+    question: "Is provider P ready in environment E?"
+    result_status: UNDETERMINED
+    evaluated_against:
+      baseline_id: EXAMPLE-KB
+      baseline_version: "0.2"
+    supporting_items: []
+    opposing_items: []
+    missing_premises:
+      - id: IR-0002
+        requirement: "Determine provider P readiness in environment E."
+        needed_for: [RESULT-0004]
+        likely_sources: [configuration, operator_verification]
+    derived_from: [GAP-0001]
+    provenance:
+      - source_type: reasoning
+        source_location: examples/reasoning-results.yaml

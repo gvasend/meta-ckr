@@ -44,3 +44,16 @@ Lifecycle status does not imply logical truth.
 - `deprecated`: item remains available but should not be used for new reasoning unless explicitly required.
 
 A validated claim may still conflict with another validated claim. A rejected item may remain in the KB for auditability.
+
+## Reasoning Result States
+
+Meta-CKR v0.2 distinguishes lifecycle status from epistemic reasoning result status.
+
+Reasoning results use:
+
+- `SUPPORTED`: available knowledge supports the proposition under the stated baseline.
+- `REFUTED`: available knowledge opposes or defeats the proposition under the stated baseline.
+- `CONFLICTED`: available knowledge contains unresolved conflicting support/opposition.
+- `UNDETERMINED`: available knowledge is insufficient because required premises are missing or unresolved.
+
+These values are used on `reasoning_result.result_status`, not as replacements for item lifecycle status.

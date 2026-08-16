@@ -1,13 +1,13 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://meta-ckr.local/schema/ckr.schema.json",
-  "title": "Meta-CKR v0.1",
+  "title": "Meta-CKR v0.2",
   "type": "object",
   "additionalProperties": false,
   "required": ["ckr_version", "items"],
   "properties": {
     "ckr_version": {
-      "const": "0.1"
+      "enum": ["0.1", "0.2"]
     },
     "metadata": {
       "type": "object",
@@ -41,7 +41,8 @@
         "exception",
         "conflict",
         "information_gap",
-        "conclusion"
+        "conclusion",
+        "reasoning_result"
       ]
     },
     "status": {
@@ -223,9 +224,65 @@
             "type": "string"
           }
         },
+        "information_requirements": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/informationRequirement"
+          }
+        },
         "derived_from": {
           "type": "array",
           "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "question": {
+          "$ref": "#/$defs/proposition"
+        },
+        "goal": {
+          "$ref": "#/$defs/proposition"
+        },
+        "result_status": {
+          "$ref": "#/$defs/epistemicResultStatus"
+        },
+        "evaluated_against": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "supporting_items": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "opposing_items": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "missing_premises": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/proposition"
+              },
+              {
+                "$ref": "#/$defs/informationRequirement"
+              }
+            ]
+          }
+        },
+        "conflicts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "affected_items": {
+          "type": "array",
           "items": {
             "type": "string"
           }
@@ -408,8 +465,61 @@
           "then": {
             "required": ["statement", "derived_from"]
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "reasoning_result"
+              }
+            },
+            "required": ["type"]
+          },
+          "then": {
+            "required": ["result_status", "evaluated_against", "derived_from"],
+            "anyOf": [
+              {
+                "required": ["question"]
+              },
+              {
+                "required": ["goal"]
+              }
+            ]
+          }
         }
       ]
+    },
+    "epistemicResultStatus": {
+      "enum": ["SUPPORTED", "REFUTED", "CONFLICTED", "UNDETERMINED"]
+    },
+    "criticality": {
+      "enum": ["low", "medium", "high", "critical"]
+    },
+    "informationRequirement": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["id", "requirement"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "requirement": {
+          "$ref": "#/$defs/proposition"
+        },
+        "needed_for": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "likely_sources": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
     },
     "proposition": {
       "oneOf": [
@@ -572,6 +682,13 @@
         },
         "description": {
           "type": "string"
+        },
+        "criticality": {
+          "$ref": "#/$defs/criticality"
+        },
+        "reassess_if_changed": {
+          "type": "string",
+          "minLength": 1
         }
       }
     },

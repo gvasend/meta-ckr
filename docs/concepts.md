@@ -119,11 +119,28 @@ A first-class representation of information required but currently unknown.
 
 Required fields: `id`, `type`, `unknown`, `needed_for`.
 
+An information gap may include structured `information_requirements` describing the specific information needed to close or reduce the gap.
+
 ### Conclusion
 
 A proposition derived through reasoning. Conclusions remain distinct from source claims and accepted facts.
 
 Required fields: `id`, `type`, `statement`, `derived_from`.
+
+### ReasoningResult
+
+A durable record of the epistemic result of evaluating a question or goal against a knowledge baseline. A reasoning result records knowledge about a reasoning outcome; it does not represent a runtime invocation, trigger, or reasoner-specific execution trace.
+
+Required fields: `id`, `type`, `result_status`, `evaluated_against`, `derived_from`, and either `question` or `goal`.
+
+Supported `result_status` values:
+
+- `SUPPORTED`
+- `REFUTED`
+- `CONFLICTED`
+- `UNDETERMINED`
+
+These are epistemic result states, not lifecycle states. For example, `CONFLICTED` means available knowledge contains unresolved conflict; `UNDETERMINED` means available knowledge is insufficient because required premises are missing or unresolved.
 
 ## Relationships
 
@@ -144,6 +161,13 @@ Relationships connect knowledge items by ID. v0.1 keeps relationship modeling in
 - `produces`: source item creates or leads to target.
 - `requires`: source item requires target.
 - `affects`: source item may alter target relevance or validity.
+
+Relationship objects may include reassessment metadata:
+
+- `criticality`: `low`, `medium`, `high`, or `critical`;
+- `reassess_if_changed`: a declarative statement explaining when changes to the target should trigger reassessment of the source item.
+
+This metadata records dependency significance. It does not define file watchers, CI triggers, schedules, or runtime invocation policy.
 
 ## Provenance
 

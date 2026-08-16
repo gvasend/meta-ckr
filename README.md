@@ -39,6 +39,19 @@ Meta-CKR is not a knowledge base. A knowledge base contains actual knowledge ite
 
 Meta-CKR is not Ergo, OWL, RDF, Neo4j, Prolog, or a graph database model. Those are projections or compiled forms of CKR, not the canonical representation.
 
+## Meta-CKR v0.2 Additions
+
+Meta-CKR v0.2 is an additive evolution of v0.1. Existing v0.1 CKR documents remain valid.
+
+v0.2 adds:
+
+- `reasoning_result` for durable epistemic outcomes;
+- result states `SUPPORTED`, `REFUTED`, `CONFLICTED`, and `UNDETERMINED`;
+- relationship-level reassessment metadata;
+- structured information requirements for gaps and reasoning results.
+
+It still does not define CI triggers, file watchers, runtime invocation state, or reasoner-specific bindings.
+
 ## Meta-CKR and Downstream KBs
 
 ```text
